@@ -1,0 +1,6 @@
+name: trash
+channels:
+  - defaults
+dependencies:
+  - python=3.12
+prefix: /home/tamara/miniconda3/envs/trash
