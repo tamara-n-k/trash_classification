@@ -1,0 +1,141 @@
+# Results
+
+All numbers on this page are on the **validation set** (2,324 images), unless
+stated otherwise. The test set has not been used yet, and will be used once, at
+the end, for the final model(s).
+
+## Comparison table
+
+| Model | Params | Acc. (12 classes) | Macro F1 | Bin acc. (4 bins) | CPU latency (ms) | Train time | Run |
+|---|---:|---:|---:|---:|---:|---:|---|
+| ResNet-50 | 23.5M | – | – | – | – | – | – |
+| ResNet-18 | 11.2M | – | – | – | – | – | – |
+| EfficientNet-B0 | 4.0M | – | – | – | – | – | – |
+| MobileNetV3-L | 4.2M | **0.966** | **0.957** | **0.991** | – | 4.6 min | `mobilenet_v3_large_20261130_185054` |
+
+- Same training protocol for all models, see README section 5. GPU: RTX 4070 Laptop.
+- The numbers come from `src/scripts/evaluate.py`, which runs in full precision. The training log
+  shows slightly different values (0.967 / 0.959 / 0.991) because validation during training
+  uses reduced precision (bfloat16). For the report, use the `evaluate.py` values.
+- CPU latency is still to be measured (Person B).
+
+To reproduce:
+
+```bash
+python src/scripts/train.py --arch mobilenet_v3_large
+python src/scripts/evaluate.py runs/<run_dir>
+```
+
+---
+
+## MobileNetV3-Large
+
+### Training curve
+
+| Epoch | Train loss | Train acc | Val loss | Val acc | Val macro F1 | Val bin acc |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.580 | 0.872 | 0.202 | 0.942 | 0.925 | 0.983 |
+| 3 | 0.125 | 0.967 | 0.154 | 0.956 | 0.942 | 0.989 |
+| 5 | 0.061 | 0.983 | 0.140 | 0.958 | 0.947 | 0.988 |
+| 7 | 0.040 | 0.986 | 0.131 | 0.965 | 0.958 | 0.991 |
+| **9 (best)** | 0.030 | 0.990 | 0.116 | 0.967 | 0.959 | 0.991 |
+| 12 | 0.020 | 0.993 | 0.115 | 0.966 | 0.956 | 0.991 |
+| 15 | 0.013 | 0.995 | 0.113 | 0.966 | 0.956 | 0.991 |
+
+Full history: `runs/mobilenet_v3_large_20261130_185054/history.csv`
+
+- **Transfer learning works very quickly.** After a single epoch, the model already reaches 94% val accuracy.
+  The pretrained ImageNet features are already well suited to this task.
+- **No harmful overfitting.** Train accuracy keeps rising to 99.5%, while val stays at
+  about 96.6% from epoch 7 on, and val loss does **not** go back up. The gap between train and val is about 3
+  points. The model has learned what it can from this data. More epochs would not help.
+- **Epochs 9–15 are practically the same** (macro F1 0.956–0.959). Picking "the best epoch" doesn't
+  matter much here, so the selection on val doesn't make the result look better than it is.
+
+### Per class
+
+| Class | Precision | Recall | F1 | Val images |
+|---|---:|---:|---:|---:|
+| battery | 0.986 | 0.979 | 0.982 | 142 |
+| biological | 0.948 | 0.986 | 0.967 | 148 |
+| brown-glass | 0.926 | 0.967 | 0.946 | 91 |
+| cardboard | 0.978 | 0.978 | 0.978 | 134 |
+| clothes | 0.995 | 0.977 | 0.986 | 799 |
+| green-glass | 0.978 | 0.978 | 0.978 | 92 |
+| metal | 0.926 | 0.974 | 0.949 | 115 |
+| paper | 0.980 | 0.949 | 0.964 | 157 |
+| plastic | 0.877 | 0.938 | **0.906** | 129 |
+| shoes | 0.950 | 0.970 | 0.960 | 296 |
+| trash | 0.954 | 0.981 | 0.967 | 105 |
+| white-glass | 0.961 | 0.845 | **0.899** | 116 |
+
+- **The class weights work.** The small classes (brown-glass, green-glass, trash) all have F1 ≥ 0.95.
+  The model does **not** simply favour the large class `clothes`.
+- **The weakest classes are white-glass and plastic.** 12 of the 116 white-glass images are predicted as
+  plastic. Clear glass and clear plastic bottles look very similar in a photo.
+
+![Confusion matrix, 12 classes](../runs/mobilenet_v3_large_20261130_185054/eval_val/confusion_classes.png)
+
+The most frequent confusions:
+
+| True → predicted | Count | Same bin? |
+|---|---:|---|
+| white-glass → plastic | 12 | yes (blanco) |
+| clothes → shoes | 12 | yes (blanco) |
+| shoes → biological | 4 | **no** (blanco → verde) |
+| brown-glass → metal | 2 | yes |
+| paper → clothes, paper → plastic, plastic → trash, plastic → white-glass | 2 each | mostly yes |
+
+### Class errors vs. bin errors
+
+This is the key result for the use case:
+
+- **79** of 2,324 images get the wrong class (3.4%).
+- Only **22** of them go to the wrong bin (0.9%). The other 57 errors stay inside the same bin. For
+  example, a clear glass bottle predicted as plastic still goes to the white bin, so for the user it is
+  not an error.
+- So the two biggest confusions (white-glass ↔ plastic and clothes ↔ shoes) have **no effect** on
+  the bin decision.
+
+![Confusion matrix, 4 bins](../runs/mobilenet_v3_large_20261130_185054/eval_val/confusion_bins.png)
+
+Where the 22 bin errors go:
+
+| True bin → predicted bin | Count | How bad? |
+|---|---:|---|
+| blanco → verde | 8 | Recyclable material is lost in organic waste |
+| blanco → negro | 5 | Recyclable material is lost |
+| **peligro → blanco** | **3** | **Worst case: a battery in the recycling bin** |
+| blanco → peligro | 2 | Harmless, just a false alarm |
+| verde → blanco | 2 | Contaminates the recyclables |
+| negro → blanco | 2 | Contaminates the recyclables |
+
+All 22 cases with image paths and confidence: `runs/.../eval_val/bin_errors.csv`
+
+### Observations from the errors
+
+- **3 of 142 batteries (2.1%) are sent to the white bin**, predicted as shoes, metal or plastic. The
+  model is quite confident in these (0.84–0.87). This is the most dangerous kind of error.
+- **The model sometimes recognises what is in a picture rather than the material.**
+  `paper842.jpg` is a restaurant flyer showing burgers. The model says *biological* with 99%
+  confidence. It sees food, not paper. This is a good example to show in the report together with Grad-CAM.
+- **Some errors are very confident.** For example, `shoes1458.jpg` is a clearly visible pair of
+  old canvas shoes, predicted as biological with 99.8% confidence. So a confidence threshold
+  ("no estoy seguro") would not catch all errors. Still, 10 of the 22 bin errors have a
+  confidence below 0.75, so a threshold would catch almost half of them. The right
+  threshold has to be chosen on val (Person B).
+
+### Limitations
+
+- These are numbers on the Kaggle data, where photos come from the internet with very different
+  backgrounds. With our own camera, the accuracy will probably be lower. The test with real
+  objects from campus is what really shows how well the system works.
+- Clothes and shoes are mapped to *blanco* (to confirm with the team). That decision doesn't change the
+  12-class metrics, but it does change the bin accuracy.
+
+## Next steps
+
+- [ ] Train EfficientNet-B0, ResNet-18 and ResNet-50 with the same protocol and fill in the table
+- [ ] Measure CPU latency for all 4 models
+- [ ] Grad-CAM for `paper842.jpg`, `shoes1458.jpg` and the 3 battery errors
+- [ ] Choose the confidence threshold on val
