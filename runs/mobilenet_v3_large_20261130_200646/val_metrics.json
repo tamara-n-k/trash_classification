@@ -1,0 +1,9 @@
+{
+  "arch": "mobilenet_v3_large",
+  "parameters": 4217404,
+  "best_epoch": 10,
+  "val_acc": 0.9694492254733219,
+  "val_macro_f1": 0.9645512463436242,
+  "val_bin_acc": 0.9913941480206541,
+  "train_minutes": 4.5
+}
