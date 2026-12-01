@@ -1,0 +1,26 @@
+=== mobilenet_v3_large seed 1 start 19:51:32
+mobilenet_v3_large: 4.2M parameters | device: cuda | train 10845 / val 2324 images | run dir: /home/tamara/studium/VM/proyecto_final/runs/mobilenet_v3_large_20261130_195134
+{
+  "arch": "mobilenet_v3_large",
+  "parameters": 4217404,
+  "best_epoch": 14,
+  "val_acc": 0.9677280550774526,
+  "val_macro_f1": 0.9617034643007928,
+  "val_bin_acc": 0.9909638554216867,
+  "train_minutes": 4.2
+}
+{
+  "arch": "mobilenet_v3_large",
+  "split": "val",
+  "epoch": 14,
+  "acc": 0.9664371772805508,
+  "macro_f1": 0.9588136590695053,
+  "bin_acc": 0.9905335628227194,
+  "n_class_errors": 78,
+  "n_bin_errors": 22,
+  "n_images": 2324
+}
+Saved to runs/mobilenet_v3_large_20261130_195134/eval_val
+=== mobilenet_v3_large seed 1 done 19:55:57 -> runs/mobilenet_v3_large_20261130_195134
+=== resnet50 seed 1 start 19:55:57
+resnet50: 23.5M parameters | device: cuda | train 10845 / val 2324 images | run dir: /home/tamara/studium/VM/proyecto_final/runs/resnet50_20261130_195600

@@ -1,0 +1,9 @@
+{
+  "arch": "resnet50",
+  "parameters": 23532620,
+  "best_epoch": 15,
+  "val_acc": 0.9728915662650602,
+  "val_macro_f1": 0.9669932456273901,
+  "val_bin_acc": 0.9944061962134251,
+  "train_minutes": 10.7
+}

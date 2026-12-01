@@ -1,0 +1,72 @@
+=== efficientnet_b0 start 19:22:03
+efficientnet_b0: 4.0M parameters | device: cuda | train 10845 / val 2324 images | run dir: /home/tamara/studium/VM/proyecto_final/runs/efficientnet_b0_20261130_192206
+{
+  "arch": "efficientnet_b0",
+  "parameters": 4022920,
+  "best_epoch": 15,
+  "val_acc": 0.9685886402753873,
+  "val_macro_f1": 0.9608291638432531,
+  "val_bin_acc": 0.9913941480206541,
+  "train_minutes": 6.7
+}
+{
+  "arch": "efficientnet_b0",
+  "split": "val",
+  "epoch": 15,
+  "acc": 0.96815834767642,
+  "macro_f1": 0.9603527607929684,
+  "bin_acc": 0.9913941480206541,
+  "n_class_errors": 74,
+  "n_bin_errors": 20,
+  "n_images": 2324
+}
+Saved to runs/efficientnet_b0_20261130_192206/eval_val
+=== efficientnet_b0 done 19:28:56
+=== resnet18 start 19:28:56
+resnet18: 11.2M parameters | device: cuda | train 10845 / val 2324 images | run dir: /home/tamara/studium/VM/proyecto_final/runs/resnet18_20261130_192859
+{
+  "arch": "resnet18",
+  "parameters": 11182668,
+  "best_epoch": 12,
+  "val_acc": 0.9569707401032702,
+  "val_macro_f1": 0.9475984754492589,
+  "val_bin_acc": 0.9901032702237521,
+  "train_minutes": 4.2
+}
+{
+  "arch": "resnet18",
+  "split": "val",
+  "epoch": 12,
+  "acc": 0.9561101549053356,
+  "macro_f1": 0.9466343874750415,
+  "bin_acc": 0.9896729776247849,
+  "n_class_errors": 102,
+  "n_bin_errors": 24,
+  "n_images": 2324
+}
+Saved to runs/resnet18_20261130_192859/eval_val
+=== resnet18 done 19:33:18
+=== resnet50 start 19:33:18
+resnet50: 23.5M parameters | device: cuda | train 10845 / val 2324 images | run dir: /home/tamara/studium/VM/proyecto_final/runs/resnet50_20261130_193321
+{
+  "arch": "resnet50",
+  "parameters": 23532620,
+  "best_epoch": 15,
+  "val_acc": 0.9728915662650602,
+  "val_macro_f1": 0.9669932456273901,
+  "val_bin_acc": 0.9944061962134251,
+  "train_minutes": 10.7
+}
+{
+  "arch": "resnet50",
+  "split": "val",
+  "epoch": 15,
+  "acc": 0.9724612736660929,
+  "macro_f1": 0.9662863416600601,
+  "bin_acc": 0.9939759036144579,
+  "n_class_errors": 64,
+  "n_bin_errors": 14,
+  "n_images": 2324
+}
+Saved to runs/resnet50_20261130_193321/eval_val
+=== resnet50 done 19:44:13

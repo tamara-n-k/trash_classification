@@ -1,0 +1,5 @@
+arch,params_M,median_ms,mean_ms,p95_ms,fps,threads,run
+resnet50,23.5,34.0,35.2,46.7,29.4,4,resnet50_20261130_193321
+resnet18,11.2,14.1,14.0,14.6,70.9,4,resnet18_20261130_192859
+efficientnet_b0,4.0,11.7,11.7,11.9,85.5,4,efficientnet_b0_20261130_192206
+mobilenet_v3_large,4.2,6.2,6.2,6.5,161.2,4,mobilenet_v3_large_20261130_185054

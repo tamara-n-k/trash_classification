@@ -1,0 +1,18 @@
+              precision    recall  f1-score   support
+
+     battery      0.979     0.972     0.975       142
+  biological      0.954     0.986     0.970       148
+ brown-glass      0.968     0.989     0.978        91
+   cardboard      0.948     0.948     0.948       134
+     clothes      0.995     0.980     0.987       799
+ green-glass      0.989     0.989     0.989        92
+       metal      0.917     0.957     0.936       115
+       paper      0.955     0.943     0.949       157
+     plastic      0.959     0.915     0.937       129
+       shoes      0.953     0.963     0.958       296
+       trash      0.963     0.981     0.972       105
+ white-glass      0.892     0.922     0.907       116
+
+    accuracy                          0.966      2324
+   macro avg      0.956     0.962     0.959      2324
+weighted avg      0.967     0.966     0.967      2324

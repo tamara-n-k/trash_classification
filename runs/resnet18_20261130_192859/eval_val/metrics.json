@@ -1,0 +1,11 @@
+{
+  "arch": "resnet18",
+  "split": "val",
+  "epoch": 12,
+  "acc": 0.9561101549053356,
+  "macro_f1": 0.9466343874750415,
+  "bin_acc": 0.9896729776247849,
+  "n_class_errors": 102,
+  "n_bin_errors": 24,
+  "n_images": 2324
+}

@@ -1,0 +1,9 @@
+{
+  "arch": "efficientnet_b0",
+  "parameters": 4022920,
+  "best_epoch": 15,
+  "val_acc": 0.9685886402753873,
+  "val_macro_f1": 0.9608291638432531,
+  "val_bin_acc": 0.9913941480206541,
+  "train_minutes": 6.7
+}

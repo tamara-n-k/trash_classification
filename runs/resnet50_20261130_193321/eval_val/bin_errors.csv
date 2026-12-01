@@ -1,0 +1,15 @@
+path,true,pred,true_bin,pred_bin,confidence
+biological/biological20.jpg,biological,cardboard,verde,blanco,0.936
+battery/battery731.jpg,battery,metal,peligro,blanco,0.926
+biological/biological102.jpg,biological,cardboard,verde,blanco,0.91
+battery/battery728.jpg,battery,metal,peligro,blanco,0.902
+biological/biological292.jpg,biological,brown-glass,verde,blanco,0.767
+battery/battery862.jpg,battery,metal,peligro,blanco,0.748
+plastic/plastic454.jpg,plastic,trash,blanco,negro,0.7
+white-glass/white-glass336.jpg,white-glass,battery,blanco,peligro,0.69
+trash/trash642.jpg,trash,metal,negro,blanco,0.609
+shoes/shoes601.jpg,shoes,biological,blanco,verde,0.549
+plastic/plastic536.jpg,plastic,trash,blanco,negro,0.539
+paper/paper309.jpg,paper,battery,blanco,peligro,0.504
+battery/battery819.jpg,battery,shoes,peligro,blanco,0.489
+battery/battery21.jpg,battery,metal,peligro,blanco,0.347
