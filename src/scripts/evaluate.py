@@ -6,7 +6,7 @@ Usage:
     python src/scripts/evaluate.py runs/mobilenet_v3_large_20261130_185054
 
 Output (in the run directory): eval_<split>/ with report.txt, per_class.csv,
-confusion_classes.png, confusion_bins.png, bin_errors.csv, metrics.json
+confusion_classes.png, confusion_bins.png, predictions.csv, bin_errors.csv, metrics.json
 """
 
 import argparse
@@ -97,6 +97,16 @@ def main():
                    f"{ckpt['arch']} - {args.split} - 12 classes")
     plot_confusion(b_true, b_pred, BINS, out / "confusion_bins.png",
                    f"{ckpt['arch']} - {args.split} - 4 bins")
+
+    # All predictions (for error analysis and choosing a confidence threshold)
+    pd.DataFrame({
+        "path": ds.df["path"].values,
+        "true": [CLASSES[i] for i in y_true],
+        "pred": [CLASSES[i] for i in y_pred],
+        "true_bin": [BINS[i] for i in b_true],
+        "pred_bin": [BINS[i] for i in b_pred],
+        "confidence": conf.round(4),
+    }).to_csv(out / "predictions.csv", index=False)
 
     # Every mistake that sends the object to the wrong bin
     wrong_bin = b_true != b_pred
