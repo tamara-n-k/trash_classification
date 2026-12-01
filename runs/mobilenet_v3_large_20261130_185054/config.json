@@ -1,0 +1,15 @@
+{
+  "arch": "mobilenet_v3_large",
+  "epochs": 15,
+  "batch_size": 64,
+  "lr": 0.0001,
+  "head_lr": 0.001,
+  "weight_decay": 0.0001,
+  "no_class_weights": false,
+  "workers": 8,
+  "seed": 42,
+  "data_root": "/home/tamara/studium/VM/proyecto_final/data/garbage_classification",
+  "splits": "/home/tamara/studium/VM/proyecto_final/splits",
+  "out": "/home/tamara/studium/VM/proyecto_final/runs",
+  "max_batches": null
+}

@@ -1,0 +1,11 @@
+{
+  "arch": "mobilenet_v3_large",
+  "split": "val",
+  "epoch": 9,
+  "acc": 0.9660068846815835,
+  "macro_f1": 0.956953822554819,
+  "bin_acc": 0.9905335628227194,
+  "n_class_errors": 79,
+  "n_bin_errors": 22,
+  "n_images": 2324
+}
