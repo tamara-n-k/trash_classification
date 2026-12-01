@@ -82,7 +82,9 @@ Mean ± standard deviation over the seeds 42, 1 and 2. All runs: `runs/summary_r
 
 ### Choice of the final model
 
-**Recommendation: MobileNetV3-Large** (to confirm with the team).
+**Decision: MobileNetV3-Large** (team decision, Dec 1). Final model file:
+`runs/mobilenet_v3_large_20261130_200646/best.pt` (not in git, shared via Drive).
+Confidence threshold for "no estoy seguro": **0.75** to start with.
 
 - Accuracy is nearly the same as the best model: −0.7 points class accuracy and −0.3 points bin
   accuracy, consistently across 3 seeds.
@@ -243,14 +245,14 @@ How many images would be affected on val:
 - These are numbers on the Kaggle data, where photos come from the internet with very different
   backgrounds. With our own camera, the accuracy will probably be lower. The test with real
   objects from campus is what really shows how well the system works.
-- Clothes and shoes are mapped to *blanco* (to confirm with the team). That decision doesn't change the
+- Clothes and shoes are mapped to *blanco* (team decision). That decision doesn't change the
   12-class metrics, but it does change the bin accuracy.
 
 ## Next steps
 
 - [x] Train EfficientNet-B0, ResNet-18 and ResNet-50 with the same protocol and fill in the table
 - [x] Measure CPU latency for all 4 models
-- [ ] Confirm the final model with the team
+- [x] Confirm the final model with the team
 - [x] Train MobileNetV3 and ResNet-50 with 2 more seeds, to check whether the accuracy gap is real
 - [x] Error analysis of the final model (seed 2)
 - [ ] Grad-CAM for `paper842.jpg`, `biological20.jpg`, `battery781.jpg` and the other battery errors

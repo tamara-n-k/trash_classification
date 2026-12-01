@@ -88,7 +88,7 @@ green = organic, black = non-recyclable):
 | Bin | Classes | Reason |
 |---|---|---|
 | ⚪ **Blanco** (recyclable) | plastic, paper, cardboard, metal, white-glass, green-glass, brown-glass | Standard recyclable materials. All glass colors go to the same bin, so confusing them is not a bin error. |
-| ⚪ **Blanco** (recyclable) | clothes, shoes | Textiles can be reused or recycled. Putting them in the white bin keeps them out of landfill (black). *To confirm with the team.* |
+| ⚪ **Blanco** (recyclable) | clothes, shoes | Textiles can be reused or recycled. Putting them in the white bin keeps them out of landfill (black). |
 | 🟢 **Verde** (organic) | biological | Food and organic waste. |
 | ⚫ **Negro** (non-recyclable) | trash | Mixed, non-recyclable items. |
 | 🔴 **Peligro** (posconsumo) | battery | Batteries go in no ordinary bin, only in special collection points. Handled as a separate warning in the interface. |
