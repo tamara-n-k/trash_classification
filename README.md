@@ -97,13 +97,43 @@ Known limitation: the white bin assumes that paper and cardboard are clean and
 dry. If they are dirty, they belong in the black bin, and the model can't see the
 difference.
 
+## 5. Training
+
+All four architectures use the same protocol: ImageNet-pretrained weights,
+the same augmentation, class-weighted cross-entropy, AdamW (backbone lr 1e-4,
+head lr 1e-3), cosine schedule, 15 epochs, batch size 64. The best epoch is chosen by **val macro F1**.
+
+```bash
+python src/scripts/train.py --arch mobilenet_v3_large
+
+# all four, one after another
+for a in mobilenet_v3_large efficientnet_b0 resnet18 resnet50; do
+    python src/scripts/train.py --arch $a
+done
+```
+
+Each run writes `runs/<arch>_<timestamp>/`:
+
+- `config.json`: all settings
+- `history.csv`: metrics per epoch
+- `val_metrics.json`: summary of the best epoch
+- `best.pt`: model weights (not in git)
+
+Quick test that everything runs: `--epochs 1 --max-batches 5`.
+On Kaggle/Colab: `--data-root <path to garbage_classification>`.
+
+Shared code lives in `src/garbage/` (`bins.py` for classes and the bin mapping,
+`data.py` for the dataset and transforms, `models.py` for the architectures).
+
 ## Project structure
 
 ```
 proyecto_final/
 ├── data/              # symlink to the kagglehub cache (not in git)
 ├── splits/            # fixed train/val/test CSVs (in git)
-├── src/scripts/       # download_kaggle.py, make_splits.py
+├── src/garbage/       # shared code: bins, data, models
+├── src/scripts/       # download_kaggle.py, make_splits.py, train.py
+├── runs/              # training outputs
 ├── notebooks/
 ├── report/            # LaTeX report
 ├── requirements.txt
