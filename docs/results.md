@@ -6,25 +6,68 @@ the end, for the final model(s).
 
 ## Comparison table
 
-| Model | Params | Acc. (12 classes) | Macro F1 | Bin acc. (4 bins) | CPU latency (ms) | Train time | Run |
-|---|---:|---:|---:|---:|---:|---:|---|
-| ResNet-50 | 23.5M | – | – | – | – | – | – |
-| ResNet-18 | 11.2M | – | – | – | – | – | – |
-| EfficientNet-B0 | 4.0M | – | – | – | – | – | – |
-| MobileNetV3-L | 4.2M | **0.966** | **0.957** | **0.991** | – | 4.6 min | `mobilenet_v3_large_20261130_185054` |
+| Model | Params | Acc. (12 classes) | Macro F1 | Bin acc. (4 bins) | Class errors | Bin errors | CPU, 2 threads (ms) | CPU, 1 thread (ms) | Train time |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ResNet-50 | 23.5M | **0.973** | **0.966** | **0.994** | 64 | 14 | 34.0 | 93.9 | 10.7 min |
+| ResNet-18 | 11.2M | 0.956 | 0.947 | 0.990 | 102 | 24 | 14.1 | 43.4 | 4.2 min |
+| EfficientNet-B0 | 4.0M | 0.968 | 0.960 | 0.991 | 74 | 20 | 11.7 | 28.8 | 6.7 min |
+| MobileNetV3-L | 4.2M | 0.966 | 0.957 | 0.991 | 79 | 22 | **6.2** | **9.9** | 4.6 min |
+
+Runs: `resnet50_20261130_193321`, `resnet18_20261130_192859`, `efficientnet_b0_20261130_192206`,
+`mobilenet_v3_large_20261130_185054`.
 
 - Same training protocol for all models, see README section 5. GPU: RTX 4070 Laptop.
-- The numbers come from `src/scripts/evaluate.py`, which runs in full precision. The training log
-  shows slightly different values (0.967 / 0.959 / 0.991) because validation during training
-  uses reduced precision (bfloat16). For the report, use the `evaluate.py` values.
-- CPU latency is still to be measured (Person B).
+- Accuracy numbers come from `src/scripts/evaluate.py`, which runs in full precision. The training
+  log shows slightly different values because validation during training uses reduced precision
+  (bfloat16). For the report, use the `evaluate.py` values.
+- CPU latency: Intel Core Ultra 9 185H, batch size 1, 224×224, median of 100–200 runs after
+  warm-up, only the model's forward pass (`src/scripts/benchmark_cpu.py`). Raw data:
+  `runs/latency_cpu_*threads.csv`.
+- **More threads is not faster.** All models are fastest with 2 threads. With all 16 threads,
+  MobileNetV3 takes 21.9 ms instead of 6.2 ms, because coordinating the threads costs more than it
+  saves for such a small model. The demo should set `torch.set_num_threads(2)`.
+- The 1-thread column is a **rough stand-in** for a weak embedded CPU (e.g. a Raspberry Pi). It is not
+  a measurement on such a device.
 
 To reproduce:
 
 ```bash
 python src/scripts/train.py --arch mobilenet_v3_large
 python src/scripts/evaluate.py runs/<run_dir>
+python src/scripts/benchmark_cpu.py --threads 2
 ```
+
+### What the comparison shows
+
+- **All four models are close.** Class accuracy is between 95.6% and 97.3%, and bin accuracy between
+  99.0% and 99.4%. Transfer learning makes this dataset easy for every architecture.
+- **ResNet-50 is the most accurate, but also the slowest.** Compared to MobileNetV3 it makes 15 fewer
+  class errors and 8 fewer bin errors on 2,324 images (+0.7 points accuracy, +0.3 points bin
+  accuracy), but it takes 5.5× longer per image on 2 threads and 9.5× longer on 1 thread.
+- **ResNet-18 is the worst choice.** It has 2.7× more parameters than MobileNetV3 and EfficientNet-B0,
+  but it is less accurate *and* slower than both. More parameters do not automatically mean a better model.
+- **Fewer parameters don't always mean faster.** EfficientNet-B0 has slightly fewer parameters than
+  MobileNetV3 (4.0M vs 4.2M) but is 2–3× slower. MobileNetV3 was designed for speed on phone CPUs,
+  while EfficientNet-B0 does more computation per image.
+- **The most dangerous error doesn't improve with bigger models.** Batteries sent to a normal bin:
+  MobileNetV3 3, ResNet-18 4, EfficientNet-B0 4, ResNet-50 5 (out of 142). The numbers are too small to
+  rank the models, but none of them solves this problem.
+- **Caution with small differences.** Each model was trained only once (seed 42). Differences under
+  about 1 point (around 20 images) could change with a different seed. The differences in speed, on
+  the other hand, are large and reliable.
+
+### Choice of the final model
+
+**Recommendation: MobileNetV3-Large** (to confirm with the team).
+
+- Accuracy is nearly the same as the best model (−0.7 points class accuracy, −0.3 points bin accuracy).
+- It is by far the fastest: 6 ms per image on the laptop and about 10 ms on a single thread, so there is
+  plenty of headroom for the camera loop and for a future embedded version of the bin.
+- The difference to ResNet-50 on Kaggle images is small compared to the expected drop on our own camera
+  images. That drop is the bigger problem to work on.
+
+On the laptop, all four models would be fast enough for the demo. Even ResNet-50 needs 34 ms, and we
+only classify when an object is stable. The speed difference becomes decisive for embedded hardware.
 
 ---
 
@@ -135,7 +178,9 @@ All 22 cases with image paths and confidence: `runs/.../eval_val/bin_errors.csv`
 
 ## Next steps
 
-- [ ] Train EfficientNet-B0, ResNet-18 and ResNet-50 with the same protocol and fill in the table
-- [ ] Measure CPU latency for all 4 models
+- [x] Train EfficientNet-B0, ResNet-18 and ResNet-50 with the same protocol and fill in the table
+- [x] Measure CPU latency for all 4 models
+- [ ] Confirm the final model with the team
+- [ ] Optional: train MobileNetV3 and ResNet-50 with 2 more seeds, to check whether the accuracy gap is real
 - [ ] Grad-CAM for `paper842.jpg`, `shoes1458.jpg` and the 3 battery errors
 - [ ] Choose the confidence threshold on val
