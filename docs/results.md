@@ -35,7 +35,31 @@ To reproduce:
 python src/scripts/train.py --arch mobilenet_v3_large
 python src/scripts/evaluate.py runs/<run_dir>
 python src/scripts/benchmark_cpu.py --threads 2
+python src/scripts/summarize_runs.py
 ```
+
+### Repeated runs: is the difference real?
+
+The table above shows one training run per model (seed 42). To check whether the gap between the
+two top candidates is real or just luck, we trained MobileNetV3-L and ResNet-50 two more times,
+with seeds 1 and 2. The seed changes the starting weights of the new last layer, the order of the
+training images, and the augmentation. The data split stays the same.
+
+| Model | Seeds | Acc. (12 classes) | Macro F1 | Bin acc. | Bin errors (of 2,324) | Batteries sent to a normal bin (of 142) |
+|---|---:|---:|---:|---:|---:|---:|
+| MobileNetV3-L | 3 | 0.967 ± 0.002 | 0.960 ± 0.004 | 0.9908 ± 0.0005 | 21.3 ± 1.2 | 3 / 4 / 5 |
+| ResNet-50 | 3 | 0.974 ± 0.002 | 0.969 ± 0.003 | 0.9937 ± 0.0009 | 14.7 ± 2.1 | 5 / 3 / 3 |
+
+Mean ± standard deviation over the seeds 42, 1 and 2. All runs: `runs/summary_runs.csv`.
+
+- **The gap is real, but small.** ResNet-50 is better in every one of its 3 runs. Its worst run
+  (0.9725 accuracy, 0.9927 bin accuracy) is better than MobileNetV3's best (0.9694 / 0.9914). On
+  average the difference is +0.7 points accuracy and +0.3 points bin accuracy, about 7 fewer images
+  in the wrong bin out of 2,324.
+- **Between seeds, results vary by about ±0.2 points.** So for EfficientNet-B0 and ResNet-18, which
+  were trained only once, differences smaller than that should not be over-interpreted.
+- **The battery problem is the same for both models** (on average 4.0 vs 3.7 of 142). A bigger model
+  does not solve it.
 
 ### What the comparison shows
 
@@ -52,15 +76,20 @@ python src/scripts/benchmark_cpu.py --threads 2
 - **The most dangerous error doesn't improve with bigger models.** Batteries sent to a normal bin:
   MobileNetV3 3, ResNet-18 4, EfficientNet-B0 4, ResNet-50 5 (out of 142). The numbers are too small to
   rank the models, but none of them solves this problem.
-- **Caution with small differences.** Each model was trained only once (seed 42). Differences under
-  about 1 point (around 20 images) could change with a different seed. The differences in speed, on
-  the other hand, are large and reliable.
+- **Caution with small differences.** In this table each model was trained only once (seed 42).
+  The repeated runs below show that results vary by about ±0.2 points between seeds. The differences
+  in speed, on the other hand, are large and reliable.
 
 ### Choice of the final model
 
 **Recommendation: MobileNetV3-Large** (to confirm with the team).
 
-- Accuracy is nearly the same as the best model (−0.7 points class accuracy, −0.3 points bin accuracy).
+- Accuracy is nearly the same as the best model: −0.7 points class accuracy and −0.3 points bin
+  accuracy, consistently across 3 seeds.
+- As the final model we use the seed-2 run `mobilenet_v3_large_20261130_200646`, which is the best
+  of the 3 seeds on val (0.969 accuracy, 0.991 bin accuracy). Because we picked it as the best on
+  val, its val numbers are slightly optimistic. Its unbiased result will come from the test set and
+  the real photos.
 - It is by far the fastest: 6 ms per image on the laptop and about 10 ms on a single thread, so there is
   plenty of headroom for the camera loop and for a future embedded version of the bin.
 - The difference to ResNet-50 on Kaggle images is small compared to the expected drop on our own camera
@@ -181,6 +210,6 @@ All 22 cases with image paths and confidence: `runs/.../eval_val/bin_errors.csv`
 - [x] Train EfficientNet-B0, ResNet-18 and ResNet-50 with the same protocol and fill in the table
 - [x] Measure CPU latency for all 4 models
 - [ ] Confirm the final model with the team
-- [ ] Optional: train MobileNetV3 and ResNet-50 with 2 more seeds, to check whether the accuracy gap is real
+- [x] Train MobileNetV3 and ResNet-50 with 2 more seeds, to check whether the accuracy gap is real
 - [ ] Grad-CAM for `paper842.jpg`, `shoes1458.jpg` and the 3 battery errors
 - [ ] Choose the confidence threshold on val
