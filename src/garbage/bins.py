@@ -16,8 +16,8 @@ CLASS_TO_BIN = {
     "white-glass": "blanco",
     "green-glass": "blanco",
     "brown-glass": "blanco",
-    "clothes": "blanco",   # to confirm with the team
-    "shoes": "blanco",     # to confirm with the team
+    "clothes": "blanco",   # textiles: reusable/recyclable (team decision, Dec 1)
+    "shoes": "blanco",
     "biological": "verde",
     "trash": "negro",
     "battery": "peligro",
