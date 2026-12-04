@@ -1,0 +1,11 @@
+{
+  "arch": "efficientnet_b0",
+  "split": "val",
+  "epoch": 14,
+  "acc": 0.9728915662650602,
+  "macro_f1": 0.9633670136904686,
+  "bin_acc": 0.9926850258175559,
+  "n_class_errors": 63,
+  "n_bin_errors": 17,
+  "n_images": 2324
+}
