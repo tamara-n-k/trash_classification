@@ -1,0 +1,31 @@
+{
+  "arch": "mobilenet_v3_large",
+  "n_images": 33,
+  "evaluated_classes": [
+    "biological",
+    "brown-glass",
+    "cardboard",
+    "clothes",
+    "green-glass",
+    "metal",
+    "paper",
+    "plastic",
+    "shoes",
+    "trash",
+    "white-glass"
+  ],
+  "omitted_classes": [
+    "battery"
+  ],
+  "acc_classes": 0.5151515151515151,
+  "macro_f1_evaluated_classes": 0.5085137085137085,
+  "bin_acc_raw": 0.8787878787878788,
+  "bin_errors_raw": 4,
+  "contamination_errors_raw": 4,
+  "confidence_threshold": 0.75,
+  "safe_fallback_bin": "negro",
+  "fallback_count": 11,
+  "bin_acc_with_safe_fallback": 0.6363636363636364,
+  "bin_errors_with_safe_fallback": 12,
+  "contamination_errors_with_safe_fallback": 2
+}
