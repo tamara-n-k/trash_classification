@@ -1,9 +1,9 @@
-"""The four architectures we compare, all ImageNet-pretrained from torchvision."""
+"""The architectures we compare, all ImageNet-pretrained from torchvision."""
 
 import torch.nn as nn
 from torchvision import models
 
-ARCHITECTURES = ["resnet50", "resnet18", "efficientnet_b0", "mobilenet_v3_large"]
+ARCHITECTURES = ["resnet50", "resnet18", "efficientnet_b0", "mobilenet_v3_large", "mobilenet_v3_small"]
 
 
 def build_model(name: str, num_classes: int, pretrained: bool = True) -> nn.Module:
