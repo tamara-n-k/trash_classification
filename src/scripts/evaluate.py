@@ -3,7 +3,7 @@
 Uses the val split by default. Use --split test ONLY for the final evaluation.
 
 Usage:
-    python src/scripts/evaluate.py runs/mobilenet_v3_large_20261130_185054
+    python src/scripts/evaluate.py runs/mobilenet_v3_small_20261201_184135
 
 Output (in the run directory): eval_<split>/ with report.txt, per_class.csv,
 confusion_classes.png, confusion_bins.png, predictions.csv, bin_errors.csv, metrics.json

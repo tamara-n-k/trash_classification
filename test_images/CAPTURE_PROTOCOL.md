@@ -1,6 +1,6 @@
 # Protocolo de Captura y Validación en Condiciones Reales
 
-Este documento describe exactamente cómo se recolectaron las fotografías de prueba en condiciones reales, el flujo de preprocesamiento implementado en `preprocessing/` (sin modificar el código base de `src/`) y los resultados obtenidos al evaluar el modelo final (`MobileNetV3-Large`, run `mobilenet_v3_large_20261130_200646`).
+Este documento describe exactamente cómo se recolectaron las fotografías de prueba en condiciones reales, el flujo de preprocesamiento implementado en `preprocessing/` (sin modificar el código base de `src/`) y los resultados obtenidos al evaluar el modelo final (`MobileNetV3-Small`, run `mobilenet_v3_small_20261201_184135`). Elegimos MobileNetV3-Small porque el sistema debe poder correr en hardware embebido. Como referencia, se reporta también el resultado de MobileNetV3-Large (run `mobilenet_v3_large_20261130_200646`), el modelo final anterior.
 
 ## 1. Objetivo de la prueba
 Medir el desempeño del modelo fuera del dataset de entrenamiento (Kaggle) sobre fotografías reales tomadas en condiciones controladas domésticas, evaluando la precisión en clases individuales, la precisión en las canecas objetivo (Resolución 2184 de 2019) y el efecto de aplicar una política de descarte seguro hacia la caneca negra cuando la confianza del modelo sea baja.
@@ -30,18 +30,37 @@ Cada fotografía pasa por las mismas transformaciones matemáticas que el conjun
 2. **Redimensionamiento:** `Resize(256)` manteniendo relación de aspecto seguido de `CenterCrop(224)` (`224 × 224` píxeles).
 3. **Normalización:** Conversión a tensor `float32` en `[0, 1]` y normalización por canal con estadísticas de ImageNet (`mean=(0.485, 0.456, 0.406)`, `std=(0.229, 0.224, 0.225)`).
 
-## 5. Resultados de la evaluación real (`test_images/results/`)
+## 5. Resultados de la evaluación real
 
-| Métrica | Kaggle `val` (2,324 imgs) | Fotos reales (33 imgs) | Observación |
-|---|---:|---:|---|
-| **Accuracy (clases)** | 96.9% | **51.5%** (17/33) | Caída esperada por *domain shift* frente a imágenes web. |
-| **Macro F1** | 0.965 | **0.509** (11 clases) | `green-glass` (1.00), `white-glass` (0.80), `brown-glass` (0.80) y `biological` (0.80) lideran. |
-| **Bin Accuracy (asignación directa)** | 99.1% | **87.9%** (29/33) | 12 de los 16 errores de clase permanecen dentro de la caneca blanca. |
-| **Errores de contaminación (directo)** | — | **4 / 33** | `Biological3` y `Trash1`–`Trash3` enviados erróneamente a caneca blanca. |
-| **Bin Accuracy (descarte seguro < 0.75)** | — | **63.6%** (21/33) | 11 capturas con confianza `< 0.75` se redirigen a caneca negra. |
-| **Errores de contaminación (descarte < 0.75)** | — | **2 / 33** | Reduce la contaminación a la mitad (`Biological3` y `Trash2` salvados). |
+Resultados del modelo final en `test_images/results_mobilenet_v3_small/`; los de MobileNetV3-Large, en `test_images/results/`.
+
+```bash
+python preprocessing/evaluate_real.py   # usa por defecto el modelo final
+```
+
+| Métrica | Kaggle `val`, Small (2.324 imgs) | **Fotos reales, Small (final)** | Fotos reales, Large (referencia) |
+|---|---:|---:|---:|
+| **Accuracy (clases)** | 95.1% | **45.5%** (15/33) | 51.5% (17/33) |
+| **Macro F1** | 0.939 | **0.440** (11 clases) | 0.509 |
+| **Bin Accuracy (asignación directa)** | 98.9% | **75.8%** (25/33) | 87.9% (29/33) |
+| **Errores de contaminación (directo)** | — | **7 / 33** | 4 / 33 |
+| **Bin Accuracy (descarte seguro < 0.75)** | — | **72.7%** (24/33) | 63.6% (21/33) |
+| **Capturas desviadas a caneca negra** | — | **10** | 11 |
+| **Errores de contaminación (descarte < 0.75)** | — | **2 / 33** | 2 / 33 |
+
+Errores de caneca de MobileNetV3-Small con asignación directa (8):
+
+| Foto | Predicción (confianza) | Caneca real → predicha |
+|---|---|---|
+| `Biological2`, `Biological3` | plastic (0.93, 0.90) | verde → blanco |
+| `Trash1`, `Trash2`, `Trash3` | paper / brown-glass / paper (0.36–0.60) | negro → blanco |
+| `Brownglass3`, `CardBoard2` | battery (0.43, 0.39) | blanco → peligro (falsa alarma) |
+| `paper2` | trash (0.71) | blanco → negro |
 
 ## 6. Análisis y conclusiones para despliegue real
-* **Errores intra-caneca sin impacto operativo:** Confusiones como `cardboard → paper`, `metal → cardboard`, `clothes → shoes` y `white-glass → plastic` se deben a superficies claras y brillos similares sobre el fondo blanco, pero todas corresponden a la **caneca blanca**, manteniendo una precisión directa por caneca del **87.9%**.
-* **Sesgo de dominio en `trash`:** En el dataset de Kaggle, `trash` está compuesto mayoritariamente por tapabocas y desechos web específicos, por lo que residuos reales distintos tienden a asociarse con `paper` o `cardboard` (caneca blanca).
-* **Compromiso (*trade-off*) de la política de descarte seguro (`predict_with_safe_fallback`):** Redirigir automáticamente las predicciones de baja confianza hacia la **caneca negra (`trash`)** evita contaminar las canecas de reciclaje (`blanco`) y orgánicos (`verde`) con objetos desconocidos o dudosos, reduciendo los errores de contaminación de 4 a 2. Sin embargo, con un umbral estricto de `0.75`, 9 objetos reciclables/orgánicos correctamente clasificados (con confianzas entre `0.37` y `0.74`, como `Plastic1` con `0.7355` o `paper2` con `0.7401`) se desvían a descarte. En producción se recomienda recalibrar el umbral de descarte alrededor de `0.45–0.50` o mostrar una alerta de confirmación al usuario antes de descartar.
+* **Caída por *domain shift*:** la exactitud por clase baja de 95.1% en Kaggle a 45.5% en fotos reales, y la exactitud por caneca de 98.9% a 75.8%. El modelo pequeño pierde más que MobileNetV3-Large (87.9% por caneca) en el dominio real: es el costo de elegir un modelo apto para hardware embebido. Con solo 33 fotos, cada foto equivale a 3 puntos, así que la diferencia entre los dos modelos (4 fotos) es indicativa, no definitiva.
+* **Errores intra-caneca sin impacto operativo:** 10 de los 18 errores de clase quedan dentro de la caneca blanca (p. ej. `cardboard → paper`, `metal → paper`, `shoes → plastic`, `plastic → brown-glass`).
+* **Sesgo de dominio en `trash`:** en Kaggle, `trash` está compuesto mayoritariamente por tapabocas y desechos web específicos, por lo que los residuos reales de esta clase se asocian con `paper` o `brown-glass` (caneca blanca). Los tres `trash` tienen confianza baja (< 0.75) y el descarte seguro los envía correctamente a la caneca negra.
+* **Orgánicos confundidos con alta confianza:** `Biological2` y `Biological3` se predicen como `plastic` con 0.90–0.93; el umbral no los atrapa. Son los 2 errores de contaminación que quedan con descarte seguro.
+* **Falsas alarmas de pila:** MobileNetV3-Small predice `battery` para un vidrio café y un cartón, ambos con confianza baja (< 0.45), por lo que el descarte seguro los desvía.
+* **Compromiso (*trade-off*) del descarte seguro (`predict_with_safe_fallback`):** para MobileNetV3-Small, el umbral de 0.75 reduce la contaminación de 7 a 2 errores, a costa de desviar 10 capturas a la caneca negra; 4 de ellas estaban bien asignadas (`Clothes3`, `Metal2`, `WhiteGlass2`, `shoes2`), y en cambio se corrigen los 3 `trash`. A diferencia de MobileNetV3-Large, aquí el descarte seguro casi no cuesta exactitud por caneca (75.8% → 72.7%) y elimina 5 contaminaciones, por lo que conviene mantenerlo para el modelo final.

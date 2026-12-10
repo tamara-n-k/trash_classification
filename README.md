@@ -4,9 +4,13 @@ Real-time trash classifier for the final project of the subject "Visión de Máq
 A camera captures one object at a time, a CNN classifies it into one of 12 material
 classes, and the interface tells the user which bin (caneca) it belongs in.
 
-We compare four transfer-learning architectures (ResNet-50, ResNet-18,
-EfficientNet-B0, MobileNetV3-Large) on accuracy **and** CPU latency, then use the
-best trade-off in the live demo.
+We compare five transfer-learning architectures (ResNet-50, ResNet-18,
+EfficientNet-B0, MobileNetV3-Large, MobileNetV3-Small) on accuracy **and** CPU latency.
+
+**Final model: MobileNetV3-Small** (run `runs/mobilenet_v3_small_20261201_184135`). We chose it
+because the bin should later run on embedded hardware: it has 1.5M parameters and needs 3.3 ms
+per image on one CPU thread, at 98.9% bin accuracy on val. All results and the reasoning are in
+[docs/results.md](docs/results.md).
 
 ## 1. Setup environment
 
@@ -99,15 +103,15 @@ difference.
 
 ## 5. Training
 
-All four architectures use the same protocol: ImageNet-pretrained weights,
+All five architectures use the same protocol: ImageNet-pretrained weights,
 the same augmentation, class-weighted cross-entropy, AdamW (backbone lr 1e-4,
 head lr 1e-3), cosine schedule, 15 epochs, batch size 64. The best epoch is chosen by **val macro F1**.
 
 ```bash
-python src/scripts/train.py --arch mobilenet_v3_large
+python src/scripts/train.py --arch mobilenet_v3_small
 
-# all four, one after another
-for a in mobilenet_v3_large efficientnet_b0 resnet18 resnet50; do
+# all five, one after another
+for a in mobilenet_v3_small mobilenet_v3_large efficientnet_b0 resnet18 resnet50; do
     python src/scripts/train.py --arch $a
 done
 ```
@@ -132,7 +136,7 @@ proyecto_final/
 ├── data/              # symlink to the kagglehub cache (not in git)
 ├── splits/            # fixed train/val/test CSVs (in git)
 ├── src/garbage/       # shared code: bins, data, models
-├── src/scripts/       # download_kaggle.py, make_splits.py, train.py
+├── src/scripts/       # download_kaggle.py, make_splits.py, train.py, evaluate.py, benchmark_cpu.py, gradcam.py
 ├── runs/              # training outputs
 ├── notebooks/
 ├── report/            # LaTeX report

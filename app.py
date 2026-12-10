@@ -14,7 +14,7 @@ from garbage.models import build_model
 torch.set_num_threads(2)  # lo más rápido según results.md
 UMBRAL = 0.75
 
-CKPT = PROJECT_ROOT / "runs" / "final" / "best.pt"  # ajusta la ruta
+CKPT = PROJECT_ROOT / "runs" / "mobilenet_v3_small_20261201_184135" / "best.pt"  # modelo final
 ckpt = torch.load(CKPT, map_location="cpu")
 modelo = build_model(ckpt["arch"], len(CLASSES), pretrained=False)
 modelo.load_state_dict(ckpt["state_dict"])
